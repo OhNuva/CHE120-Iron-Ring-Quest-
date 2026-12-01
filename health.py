@@ -1,4 +1,3 @@
-# Iron Ring Quest- CHE 120 Final project
 """
 Iron ring quest- CHE 120 game final project
 
