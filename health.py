@@ -83,9 +83,24 @@ background = load("background.png", (width, height))
 flap = load("flyer2.png", sizes["flyer"])
 
 '''
-Vy write your docstrings here to explain your functuios!!
-This is the starting GPA for the game, it is the gpa you start with
->>> GPA_START
+The variables below are assigned to a certain value and it will stay like this through out the game. 
+These variables are set in values, and these would be used through out the functions for the game rules
+
+The players will start with a 4.0 GPA and they must complete each term within 30 second and they would have to avoid the obstacles at the same time. 
+They have to avoid items such as geese, ION trains, bad managers, etc...
+
+If the players hit any obstacles, they will get a penalty and lose parts of their gpa, this will lower their gpa by 0.2. Even so, their GPA can not be less than 2.5. 
+If their GPA has reached 2.5, then they failed and wll have to restart the level and their GPA will restart to 4.0. 
+If the players collect any hearts, this will add bonus to their gpa, bring it up 0.2 per hearts earned.
+Even so, the players GPA can not exceed 4.0 
+
+Each term will contain 3 professors
+The game will keep track of which professor has appeared before in the level to avoid repetetion
+
+This program will use several function to manage the game, this would include things like updating the term for each round, keeping track of the gpa
+checking the timer and moving you up a level, selecting professors, and restarting levels if you have failed
+
+At the end, there are also things that records your final gpa and concludes all your final stats like how much hearts you collected or if you made the deans list
 '''
 
 # game settings (assigned/ set values)
@@ -119,6 +134,8 @@ def current_term(term_index, TERMS):
     """
    (Vy) This returns the academic term according to the list position
    This depends on the variable that was already assigned, we are just looking for its index
+   The variable term was already assigned as a list from before and there are total of 7 term
+   You can find the current term based of the list
     
     >>> current_term(0, TERMS )
     '1A'
@@ -137,8 +154,12 @@ def current_term(term_index, TERMS):
 
 def lose_gpa (gpa, HIT_PENALTY):
     """
-   (Vy) This lowers the players gpa if the player happens to get hit by an obstacle or a teacher
+   (Vy) 
+    This lowers the players gpa if the player happens to get hit by an obstacle or a teacher
     It also determines if the player has failed or not. If the player's gpa is below 2.7 then it will return fail
+    if the new gpa is lower than the fail gpa, the the failed will be true or else the statement will be false
+    This will then return the new gpa, and if the player has failed or not
+    
     Return (new_gpa, failed)
     
     >>> loses_gpa(4.0, 0.2)
@@ -167,7 +188,11 @@ def lose_gpa (gpa, HIT_PENALTY):
 def restart_level (gpa, term_index):
     
     """
-(Vy) Retore the players GPA to 4.0 without changing the current term if they have failed
+(Vy) 
+This function is to restart the level if the player's gpa is below the GPA_FAILED
+If the gpa is below the failing gpa, then the player would have to restart the level and restart their 30 secind timer 
+ALong with their GPA, their gpa will get reset to the GPA_START
+Retore the players GPA to 4.0 without changing the current term if they have failed
 
     >>> restart_level(2.4,2)
     YOU FAILED! You must restart term 1B
@@ -213,6 +238,9 @@ def update_time(seconds, term_index):
     (Vy)Check the time within the current level and if the time has reached 30 seconds
     Tell the player they have moved up to the next term 
     Determing if the player is currently playing or is it the end of the level
+
+    When the second is 29, the player is currently still playing
+    And when the second reaches 30, then the player have completed the current level and can now go to the next term. A message will appear
     
     >>>update_time(29, 0)
     (0, 'playing')
@@ -258,8 +286,11 @@ def next_prof (term_index, used_profs):
     """
     (Vy)
     Find a prof who has not been in the current level
+    if the profs has been in the level before, it will return a new prof to the current level
+    This is made to reduce duplicate and prevent the game from feeling boring
+    
     Return (prof, updated_used_prof)
-    if all profs have appeared, return (None, used_profs)
+    if all profs have appeared, return (None, used_profs) since there will be no one else to return
     
     """
 #this function will find a professor that has not yet appeared in the current level (term )
@@ -279,6 +310,7 @@ def next_prof (term_index, used_profs):
 def final_rank(gpa):
     """
     (Vy)
+    This function is at the end of the game, where the final gpa will be checked
     Determine the final gpa at the end of the game
     checking if they passed or made the deans list
     
@@ -316,6 +348,7 @@ def reset_game(starting_gpa):
     """
     (Vy)
     This function is to reset the game into its original starting_gpa
+    For all the variables, it will be reseted to the beginning of the game
     Returning the starting values for term_index, hits, hearts, term_gpas, used_profs etc
     """
     gpa= starting_gpa
