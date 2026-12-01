@@ -84,6 +84,8 @@ flap = load("flyer2.png", sizes["flyer"])
 
 '''
 Vy write your docstrings here to explain your functuios!!
+This is the starting GPA for the game, it is the gpa you start with
+>>> GPA_START
 '''
 
 # game settings (assigned/ set values)
@@ -115,7 +117,8 @@ term_index= 0
 
 def current_term(term_index, TERMS):
     """
-    This returns the academic term according to the list position
+   (Vy) This returns the academic term according to the list position
+   This depends on the variable that was already assigned, we are just looking for its index
     
     >>> current_term(0, TERMS )
     '1A'
@@ -134,7 +137,7 @@ def current_term(term_index, TERMS):
 
 def lose_gpa (gpa, HIT_PENALTY):
     """
-    This lowers the players gpa if the player happens to get hit by an obstacle or a teacher
+   (Vy) This lowers the players gpa if the player happens to get hit by an obstacle or a teacher
     It also determines if the player has failed or not. If the player's gpa is below 2.7 then it will return fail
     Return (new_gpa, failed)
     
@@ -164,7 +167,7 @@ def lose_gpa (gpa, HIT_PENALTY):
 def restart_level (gpa, term_index):
     
     """
-Retore the players GPA to 4.0 without changing the current term if they have failed
+(Vy) Retore the players GPA to 4.0 without changing the current term if they have failed
 
     >>> restart_level(2.4,2)
     YOU FAILED! You must restart term 1B
@@ -182,7 +185,10 @@ Retore the players GPA to 4.0 without changing the current term if they have fai
 
 def add_heart(gpa): 
     """
-    Add the heart bonus to the current gpa without exceeding the MAX_GPA
+    (Vy)
+    This function add the heart bonus to the current gpa when the player has collected the heart bonus
+    This is also to make sure that it does not exceed the MAX_GPA
+    If the GPA adds to more than the max_gpa, the new GPA will just turn into MAX_GPA
     
     >>> add_heart(3.7)
     '3.9'
@@ -204,8 +210,9 @@ def add_heart(gpa):
 
 def update_time(seconds, term_index):
     """
-    Check the time within the current level and if the time has reached 30 seconds
+    (Vy)Check the time within the current level and if the time has reached 30 seconds
     Tell the player they have moved up to the next term 
+    Determing if the player is currently playing or is it the end of the level
     
     >>>update_time(29, 0)
     (0, 'playing')
@@ -249,10 +256,10 @@ def update_time(seconds, term_index):
         
 def next_prof (term_index, used_profs):
     """
+    (Vy)
     Find a prof who has not been in the current level
     Return (prof, updated_used_prof)
     if all profs have appeared, return (None, used_profs)
-    
     
     """
 #this function will find a professor that has not yet appeared in the current level (term )
@@ -271,7 +278,9 @@ def next_prof (term_index, used_profs):
 
 def final_rank(gpa):
     """
-    Determine the final gpa at the end of the game. checking if they passed or made the deans list
+    (Vy)
+    Determine the final gpa at the end of the game
+    checking if they passed or made the deans list
     
     
     """
@@ -284,6 +293,11 @@ def final_rank(gpa):
         return "graduate"
     
 def stats(term_gpas, gpa, hits, hearts):
+    """
+    (Vy)
+    This function is to find the average and lowest gpa during the game
+    This also returns the hearts that were collected through out the game. 
+    """
     if len(term_gpas)== 0 :
         recorded_gpas= [gpa]
     else: 
@@ -299,7 +313,11 @@ def stats(term_gpas, gpa, hits, hearts):
        
         
 def reset_game(starting_gpa):
-    
+    """
+    (Vy)
+    This function is to reset the game into its original starting_gpa
+    Returning the starting values for term_index, hits, hearts, term_gpas, used_profs etc
+    """
     gpa= starting_gpa
     term_index = [0]
     seconds = 0
@@ -364,7 +382,10 @@ if __name__=="__main__":
                 print("Final result:", final_rank(gpa))
                 
                 
-        assert # this isnot right....
+        assert update_time(30,0)== (1,"next_level")
+        assert update_time(30,7)== (7, "won")
+        assert lose_gpa(2.6,0,2) == (2.4, True)
+        assert add_heart(3.9) == 4.0
 
 '''
 namoi finis teh  coding for  the screens!!!
