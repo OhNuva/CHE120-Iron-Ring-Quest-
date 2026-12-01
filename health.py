@@ -1,11 +1,91 @@
 # Iron Ring Quest- CHE 120 Final project
 """
 Iron ring quest- CHE 120 game final project
-Game rules- Vy 
 
-
+# Aj  - setting up the game, the student, the obstacles and the main game loop
+# Vy  - the game rules, so the GPA, terms, professors, final rank and stats
+# Ada - the screens, so the top bar, the level up popup, and the title, game over and graduation screens
+#
+# Controls: space or the up arrow to jump, the down arrow to duck, R to restart and Esc to quit
 """
-import numpy as np 
+import pygame
+import random
+import numpy as np
+
+pygame.init()
+
+# IM WORKING ONMY DOCSTRINGS WILL ADD TOMORROW!!!!!!
+'''
+'''
+# screen size
+width = 900
+height = 500
+screen = pygame.display.set_mode((width, height))
+pygame.display.set_caption("Iron Ring Quest")
+fps = 60
+
+
+# colours
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+GOLD = (255, 215, 0)
+SKY = (135, 200, 235)
+GRASS = (90, 160, 70)
+DASH = (60, 120, 50)
+
+# fonts
+font = pygame.font.SysFont(None, 32)
+small = pygame.font.SysFont(None, 22)
+big = pygame.font.SysFont(None, 72)
+
+
+def load(name, size):
+    try:
+        pic = pygame.image.load("Images/" + name)
+        return pygame.transform.scale(pic, size)
+    except (FileNotFoundError, pygame.error):
+        return None
+
+
+sizes = {
+    "goose": (50, 45),
+    "flyer": (55, 40),
+    "manager": (45, 70),
+    "ion": (150, 60),
+    "professor": (55, 75),
+    "heart": (30, 30),
+    "ring": (50, 50),
+}
+
+shades = {
+    "goose": (230, 230, 230),
+    "flyer": (180, 180, 180),
+    "manager": (40, 40, 120),
+    "ion": (0, 90, 200),
+    "professor": (150, 0, 150),
+    "heart": (230, 30, 60),
+    "ring": (200, 200, 210),
+}
+
+# student pictures
+run1 = load("student_run1.png", (50, 80))
+run2 = load("student_run2.png", (50, 80))
+jumping = load("student_jump.png", (50, 80))
+crouch = load("student_duck.png", (60, 45))
+
+# obstacle, heart and ring pictures
+pics = {}
+for kind in sizes:
+    pics[kind] = load(kind + ".png", sizes[kind])
+
+background = load("background.png", (width, height))
+
+# second flying goose picture, so its wings flap
+flap = load("flyer2.png", sizes["flyer"])
+
+'''
+Vy write your docstrings here to explain your functuios!!
+'''
 
 # game settings (assigned/ set values)
 
@@ -112,8 +192,9 @@ def add_heart(gpa):
     
     """
 # when the user collects heart, they are able to gain extra "gpa" points
-#gpa can NOT exceed the maximum gpa which is 4.0
-#add_heart(3.2, 0.2), this means that the user has collected one bonus heart and their new new_gpa will be 3.4
+#gpa can not bemore then the maximum gpa which is 4.0
+#add_heart(3.2, 0.2), this means that the user has collected one bonus heart and their new  will be 3.4
+    
     new_gpa= gpa+ HEART_BONUS
     
     if new_gpa> GPA_MAX: 
@@ -165,10 +246,8 @@ def update_time(seconds, term_index):
             
             return term_index, "next_level"
     
-    
     return term_index
         
-
 def next_prof (term_index, used_profs):
     """
     Find a prof who has not been in the current level
@@ -286,4 +365,283 @@ if __name__=="__main__":
                 print("Final result:", final_rank(gpa))
                 
                 
-        assert 
+        assert # this isnot right....
+
+'''
+namoi finis teh  coding for  the screens!!!
+'''
+'''
+(Aj) these are the numbers that control how everything moves
+>>> ground : int
+where the ground is, in pygame y = 0 is the top of the screen so the ground is near the bottom
+>>> gravity : float
+this gets added to how fast the student is falling every frame, and its what makes the jump come back down
+>>> power : int
+how fast the student goes up when they jump, its negative because going up is negative y in pygame
+>>> drop : float
+extra gravity when you hold down in the air so you fall faster
+>>> shield : int
+how long (in ms) the student cant get hit again after they get hit, without this one obstacle would
+take GPA off every frame its touching the student
+>>> stand, low : tuple[int, int]
+the size of the student when they're running and when they're ducking, ducking is shorter so the flying geese go over
+'''
+
+ground = 420
+gravity = 0.9
+power = -17
+drop = 1.5
+shield = 1000
+stand, low = (50, 80), (60, 45)
+
+'''
+(Aj) these keep track of everything while you play, and reset() puts them all back at the start of every game
+>>> page : str
+which screen the game is on, "title", "playing", "over" (you failed) or "win" (you graduated)
+>>> player : pygame.Rect
+the student's box, its used to draw the student and to check if they hit something
+>>> vel : float
+how fast the student is going up or down, negative means going up and positive means falling
+>>> grounded, ducking : bool
+if the student is on the ground (so they cant jump again in the air) and if they're ducking
+>>> safe : int
+the time (in ms) when the student can get hit again
+>>> speed : int
+how many pixels everything moves left every frame, it goes up by 1 every term
+>>> things : list[dict]
+every obstacle, heart and ring on the screen, each one is a dictionary with its "kind", its "box",
+and a "label" which is only for professors and is their name
+>>> dist, gap : int
+how far the screen moved since the last obstacle, and how far it has to move before the next one
+>>> queue, times : list
+the professors waiting to come in, and the times (in seconds) when this term's professors come in
+>>> popup : int
+how many frames are left to show the "2A!" popup, 120 frames is 2 seconds
+>>> scroll : int
+how far the game has moved in total, its used to move the background
+>>> start, term_start, end : int
+when the game started, when this term started and when the game ended (all in ms)
+>>> ending : bool
+this is True once 4B is done and the Iron Ring is coming, so no more obstacles get made
+>>> rank, results
+the final rank and the stats for the end screen
+'''
+
+page = "title"
+player = pygame.Rect(100, ground - 80, 50, 80)
+vel, grounded, ducking, safe = 0, True, False, 0
+speed, things, dist, gap = 6, [], 0, 300
+queue, times, popup, scroll = [], [], 0, 0
+start, term_start, end = 0, 0, 0
+ending, rank, results = False, None, None
+
+'''
+(Aj) this function starts a new game from 1A, it uses reset_game() for the GPA and the counters and then puts
+everything else back to how it started, and if you fail it also comes back here so you restart from 1A
+'''
+
+def reset():
+    global gpa, term_index, seconds, hits, hearts, term_gpas, used_profs
+    global player, vel, grounded, ducking, safe, speed, things, dist, gap
+    global queue, times, popup, scroll, start, term_start, ending, rank, results
+
+    gpa, term_index, seconds, hits, hearts, term_gpas, used_profs = reset_game(GPA_START)
+    player = pygame.Rect(100, ground - 80, 50, 80)
+    vel, grounded, ducking, safe = 0, True, False, 0
+    speed, things, dist, gap = 6, [], 0, 300
+    queue, times, popup, scroll = [], pick_times(), 120, 0 #popup is 120 so "1A!" shows up at the start
+    start = term_start = pygame.time.get_ticks()
+    ending, rank, results = False, None, None
+
+'''
+(Aj) this function picks a random time for each of the 3 professors to come in during the term (between 4 and 26 seconds)
+so each one only shows up once, and it returns the times from earliest to latest
+'''
+
+def pick_times():
+    return sorted(random.uniform(4, TERM_LENGTH - 4) for i in range(3))
+
+'''
+(Aj) this function moves the student every frame, if you hold space or up the student jumps (only from the ground),
+and if you hold down they duck which makes their box shorter but keeps their feet on the ground, then gravity
+pulls them down until they land
+>>> keys : list
+the keys that are being held down, from pygame.key.get_pressed()
+'''
+
+def move(keys):
+    global vel, grounded, ducking
+    down = keys[pygame.K_DOWN]
+
+    if (keys[pygame.K_SPACE] or keys[pygame.K_UP]) and grounded and not ducking:
+        vel = power #this makes the student jump
+        grounded = False
+
+    if (down and grounded) != ducking: #this only changes the size when they switch between ducking and standing
+        ducking = down and grounded
+        bottom = player.bottom #this saves where the feet are so they stay on the ground
+        player.size = low if ducking else stand
+        player.bottom = bottom
+
+    vel += gravity
+    if down and not grounded:
+        vel += drop #they fall faster if you hold down in the air
+    player.y += int(vel)
+
+    if player.bottom >= ground: #this stops them from falling through the ground
+        player.bottom = ground
+        vel = 0
+        grounded = True
+
+'''
+(Aj) this function makes a new obstacle, heart or ring as a dictionary, flying geese go at head height,
+if theres a y it goes there and everything else goes on the ground
+>>> make("goose", 910)["kind"]
+'goose'
+'''
+
+def make(kind, x, y=None, label=None):
+    box = pygame.Rect(x, 0, sizes[kind][0], sizes[kind][1])
+    if y is not None:
+        box.bottom = y
+    elif kind == "flyer":
+        box.bottom = ground - 50
+    else:
+        box.bottom = ground
+    return {"kind": kind, "box": box, "label": label}
+
+'''
+(Aj) this function makes a new obstacle once the screen has moved far enough, it picks a random one (goose is
+in the list twice so it shows up more and ION trains only start in 2A) and if a professor is waiting they come in instead
+then it picks how far away the next one is, 45 * speed is about how far the screen moves during one jump so theres
+always room to land, and the extra random space gets smaller every term so the obstacles come faster
+theres also a 20% chance of a heart in the gap, either on the ground or up high
+'''
+
+def spawn():
+    global dist, gap
+    dist += speed
+    if dist < gap:
+        return
+
+    options = ["goose", "goose", "flyer", "manager"]
+    if term_index >= 2: #2A
+        options.append("ion")
+    kind, label = random.choice(options), None
+    if queue:
+        kind, label = "professor", queue.pop(0)
+    things.append(make(kind, width + 10, label=label))
+
+    gap = 45 * speed + sizes[kind][0] + random.randint(0, max(100, 450 - term_index * 45))
+    dist = 0
+
+    if random.random() < 0.2:
+        things.append(make("heart", width + 10 + sizes[kind][0] + gap // 2, random.choice([ground - 10, ground - 120])))
+
+'''
+(Aj) this function checks the term timer and the professors, it uses update_time() and when a new term starts
+it saves the GPA for the stats at the end, restarts the 30 seconds, speeds up, picks new professor times and
+shows the popup, and after 4B it stops the obstacles and sends in the Iron Ring
+when its time for a professor it gets the next one from next_prof() and puts them in the queue
+'''
+
+def check_term(now):
+    global term_index, used_profs, term_start, speed, times, popup, ending
+    result = update_time(int((now - term_start) // 1000), term_index)
+    if result:
+        term_index, event = result
+        if event == "next_level":
+            term_gpas.append(gpa)
+            used_profs, term_start, times, popup = [], now, pick_times(), 120
+            speed += 1
+        elif event == "won":
+            term_gpas.append(gpa)
+            ending = True
+            things.append(make("ring", width + 250, ground - 10))
+            return
+
+    if times and (now - term_start) / 1000 >= times[0]:
+        times.pop(0)
+        name, used_profs = next_prof(term_index, used_profs)
+        if name:
+            queue.append(name.strip())
+
+'''
+(Aj) this function checks what the student is touching and returns which page is next, the boxes get made a bit
+smaller first (inflate) so it only counts if they actually overlap
+hearts make the GPA go up with add_heart(), obstacles make it go down with lose_gpa() unless the shield is on,
+and the ring ends the game, and if the ring goes past without being caught the game still ends
+'''
+
+def check_hits(now):
+    global gpa, hits, hearts, safe, rank, results, end
+    body = player.inflate(-10, -6)
+    caught = False #this turns True if the student catches the ring
+    for thing in things[:]:
+        if not body.colliderect(thing["box"].inflate(-8, -8)):
+            continue
+        if thing["kind"] == "ring":
+            caught = True
+        elif thing["kind"] == "heart":
+            gpa = add_heart(gpa)
+            hearts += 1
+            things.remove(thing)
+        elif now >= safe:
+            gpa, failed = lose_gpa(gpa, HIT_PENALTY)
+            hits += 1
+            safe = now + shield
+            if failed:
+                return "over"
+
+    if caught or (ending and not any(t["kind"] == "ring" for t in things)):
+        rank = final_rank(gpa)
+        results = stats(term_gpas, gpa, hits, hearts)
+        end = now
+        return "win"
+    return "playing"
+
+'''
+(Aj) this function draws everything while you're playing, the background and the lines on the ground loop
+around with % so they keep scrolling (the background moves slower so it looks further away)
+then it draws every obstacle (or its box), the professor names and the student, the student flashes after
+they get hit by skipping every other 100 ms, and the running pictures switch every 150 ms
+'''
+
+def draw_game(now):
+    if background:
+        x = -(scroll * 0.3) % width
+        screen.blit(background, (x - width, 0))
+        screen.blit(background, (x, 0))
+    else:
+        screen.fill(SKY)
+    pygame.draw.rect(screen, GRASS, (0, ground, width, height - ground))
+    for i in range(0, width + 60, 60):
+        pygame.draw.line(screen, (60, 120, 50), (i - scroll % 60, ground + 15), (i - scroll % 60 + 25, ground + 15), 3)
+
+    for thing in things:
+        kind, box = thing["kind"], thing["box"]
+        pic = flap if kind == "flyer" and flap and (now // 150) % 2 == 0 else pics[kind]
+        if pic:
+            screen.blit(pic, box)
+        elif kind == "ring":
+            pygame.draw.circle(screen, shades[kind], box.center, 25, 6)
+        else:
+            pygame.draw.rect(screen, shades[kind], box)
+        if thing["label"]:
+            name = small.render(thing["label"], True, WHITE)
+            screen.blit(name, name.get_rect(midbottom=(box.centerx, box.top - 5)))
+
+    if now < safe and (now // 100) % 2 == 0:
+        return
+    if ducking:
+        pic = crouch
+    elif not grounded:
+        pic = jumping
+    else:
+        pic = run1 if (now // 150) % 2 == 0 else run2
+    if pic:
+        screen.blit(pic, player)
+    else:
+        pygame.draw.rect(screen, (255, 200, 0), player)
+
+#Section for main game loop (will uploa tomorrow) 
