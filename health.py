@@ -421,7 +421,104 @@ if __name__=="__main__":
         assert add_heart(3.9) == 4.0
 
 '''
-namoi finis teh  coding for  the screens!!!
+import pygame #this here for key names
+
+SCREEN_WIDTH = 900 
+SCREEN_HEIGHT = 400 
+SCREEN_SIZE = (SCREEN_WIDTH, SCREEN_HEIGHT) #tuple, the size never changes 
+FPS = 60 
+GROUND_Y = 330 
+PLAYER_SIZE = (50,50) 
+PLAYER_DUCK_SIZE = (50,45) 
+
+
+#Colours-tuples of red green and blue- AA
+#tuples are used because the colours should never be changing- AA
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+GOLD = (230, 180, 40) 
+GREEN = (40, 170, 70)
+YELLOW = (230, 190, 30)
+RED = (210, 50, 50)
+SKY = (200, 230, 255)
+
+#Controls-AA
+JUMP_KEYS = {pygame.K_SPACE, pygame.K_UP}
+DUCK_KEYS = {pygame.K_DOWN}
+
+SHOW_HITBOXES = False
+SOUND_ON = False 
+
+GPA_START = 4.0 
+GPA_MAX = 4.0  
+GPA_FAIL = 2.5 
+HIT_PENALTY = 0.2 
+HEART_BONUS = 0.2 
+DEANS_LIST = 3.7 
+
+#Terms(list of strings)-AA
+TERMS = ["1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B"]
+TERM_LENGTH = 30 #seconds per term we have 8 terms so * 30 secs = 4 minutes 
+#End screen message(dict)-AA
+RANK_MESSAGES = {"deans_list": "Dean's List! You earned your Iron Ring!",
+                "graduate": "You graduated and earned your Iron Ring!", 
+                "fail": "GPA too low. Back to 1A!", 
+                }
+
+#Image file(dict)-AA
+
+IMAGES = {
+    "student": "images/student.png",
+    "goose": "images/goose.png",
+    "flying_goose": "images/flying_goose.png",
+    "manager": "images/manager.png",
+    "ion": "images/ion.png",
+    "prof": "images/prof.png",
+    "heart": "image/heart.png",
+    "background": "images/background.png",
+ }
+#Speed- AA
+START_SPEED = 6 #this is how fast obstacles move in 1A(pixels per frame)
+SPEED_INCREASE = 1 # extra speed added every new term
+
+#buidling a list with one speed per term using a loop, so 1A is 6,
+#1B is 7 and so on up to 4B-AA
+TERM_SPEEDS = []
+for term_number in range(len(TERMS)):
+    TERM_SPEEDS.append(START_SPEED + term_number * SPEED_INCREASE)
+    
+    
+def get_speed(term_index):
+    '''
+    (int) -> int
+
+    This function gives back how fast obstacles move during a term,
+    where 0 is 1A and 7 is 4B.
+    
+    >>>get_speed(0)
+    6
+    >>>get_speed(7)
+    13
+    >>>get_speed(20)
+    None
+    '''
+    if type(term_index) != int:
+        return None #term index is supposed to be an int
+    return TERM_SPEEDS[term_index]
+#Code Tests for settings.py- AA
+if __name__ == "__main__":
+    out = get_speed(0)
+    print(out)
+    out_2 = get_speed(7)
+    print(out_2)
+    out_3 = get_speed(20)
+    print(out_3)
+    out_4 = get_speed("1A")
+    print(out_4)
+    out_5 = pygame.K_SPACE in JUMP_KEYS
+    print(out_5)
+    out_6 = RANK_MESSAGES["graduate"]
+    print(out_6)
 '''
 '''
 (Aj) these are the numbers that control how everything moves
