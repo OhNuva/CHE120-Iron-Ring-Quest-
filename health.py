@@ -522,6 +522,181 @@ if __name__ == "__main__":
     out_6 = RANK_MESSAGES["graduate"]
     print(out_6)
 '''
+    
+#hud.py
+#Everything the player SEES on top of the game: the term
+#the gpa and the timer in the corner and the "level up" popup when a new term starts.-AA
+
+import pygame
+#Import each setting by name 
+from settings import (SCREEN_WIDTH, SCREEN_HEIGHT, FPS, BLACK, GOLD,
+                        GREEN, YELLOW, RED, SKY, DEANS_LIST, GPA_START,
+                        HIT_PENALTY, TERMS, TERM_LENGTH)
+#Fonts can only be made after pygame.init so we make them the first time and kind of reference them when needed by saving them here
+_fonts = {}
+
+
+def get_font(size):
+    '''
+    (int) -> pygame.font.Font
+
+    This function returns a font of the given size, making it only once and reusing it.
+    
+    >>>get_font(32)
+    <pygame.font.Font object>
+    '''
+    if type(size) != int:
+        return None
+    if size not in _fonts:
+        _fonts[size] = pygame.font.SysFont(None, size)
+    return _fonts[size]
+
+
+def format_time(seconds):
+    '''
+    (int)-> str
+
+    This function turns a number of seconds into a minutes:seconds for the on scrreen timer.
+    
+    >>>format_time(65)
+    '1:05'
+    >>>format_time(9)
+    '0:09'
+    >>>format_time(240)
+    '4:00'
+    '''
+    if type(seconds) != int:
+        return None #seconds is an int
+    minutes = seconds // 60  
+    leftover = seconds % 60 
+    # Add a 0 in front of a single digit second so 5 seconds shows as "0:05" not "0:5" - AA
+    if leftover < 10:
+        seconds_text = "0" + str(leftover)
+    else:
+        seconds_text = str(leftover)
+    return str(minutes) + ":" + seconds_text 
+
+
+
+def gpa_colour(gpa):
+    '''
+    (float)-> tuple
+
+    This functions picks a colour of the GPA text so the player can tell at a glance if they are safe(green)
+    okay(yellow) or close to failing (red)
+    
+    >>>gpa_colour(3.2)
+    (230, 190, 30)
+    >>>gpa_colour(3.8)
+    (40, 170, 70)
+    >>>gpa_colour(2.7)
+    (210, 50, 50)
+    '''
+    if type(gpa) != float:
+        return None #gpa is float
+    if gpa >= DEANS_LIST:
+        return GREEN
+    elif gpa >= 3.0:
+        return YELLOW
+    else:
+        return RED
+
+    
+    
+def draw_hud(screen, term, gpa, seconds):
+    '''
+    (pygame.Surface, str, float, int) -> None
+
+    This function draws the current term, GPA and play time in the top left corner. main.py calls this once every frame
+    
+    >>>draw_hud(screen,"2A", 3.6, 75)
+    (draws Term: 2A, GPA: 3.6, and Time: 1:15)
+    '''
+    font = pygame.font.SysFont(None, 32)
+    lines = [("Term: " + term, BLACK, 15),
+             ("GPA: " + str(gpa), gpa_colour(gpa), 45),
+             ("Time: " + format_time(seconds), BLACK, 75)]
+    for text, colour, y in lines:
+        screen.blit(font.render(text, True, colour), (15, y))
+    return None 
+
+
+class LevelUpPopup:
+    '''
+    This shows the new term (like "2A!") for 2 seconds. A set remebers which terms were
+    already shown so each popup only appears once
+    '''
+    
+    def __init__(self):
+        '''
+        (LevelUpPopup) -> None
+
+        This sets up a popup that will not show yet.
+        
+        >>>popup = LevelUpPopup()
+        '''
+        self.term = ""
+        self.frames_left = 0
+        self.shown_terms = set()
+    
+    def start(self, term):
+        '''
+        (LevelUpPopup, str) -> bool
+
+        This starts the popup for a new term. False if that term already showed.
+        
+        >>>popup.start("1B")
+        True
+        '''
+        if term in self.shown_terms:
+            return False
+        self.shown_terms.add(term)
+        self.term = term
+        self.frames_left = 2 * FPS
+        return True 
+    
+    def draw(self, screen):
+        '''
+        (LevelUpPopup, pygame.Surface) -> None
+
+        This counts down one frame and draws the popup while time is left
+        main.py calls this every frame.
+        
+        >>>popup.draw(screen)
+        '''
+        if self.frames_left > 0:
+           self.frames_left -= 1
+           font = pygame.font.SysFont(None, 120)
+           text = font.render(self.term + "!", True, GOLD)
+           box = text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
+           screen.blit(text, box)
+        return None
+
+
+
+if __name__ == "__main__" :
+    out = format_time(65)
+    print(out)
+    out_2 = format_time(9)
+    print(out_2)
+    out_3 = format_time("hi")
+    print(out_3)
+    out_4 = gpa_colour(3.8)
+    print(out_4)
+    out_5 = gpa_colour(2.7)
+    print(out_5)
+    popup = LevelUpPopup()
+    out_6 = popup.start("1B")
+    print(out_6)
+    out_7 = popup.start("1B")
+    print(out_7)
+    #End of AA
+ 
+        
+    
+
+
+
 '''
 (Aj) these are the numbers that control how everything moves
 >>> ground : int
