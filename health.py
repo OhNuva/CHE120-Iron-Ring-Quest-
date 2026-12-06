@@ -3,7 +3,7 @@ Iron ring quest- CHE 120 game final project
 
 # Aj  - setting up the game, the student, the obstacles and the main game loop
 # Vy  - the game rules, so the GPA, terms, professors, final rank and stats
-# Ada - the screens, so the top bar, the level up popup, and the title, game over and graduation screens
+# Ada(AA) - the screens, so the top bar, the level up popup, and the title, game over and graduation screens
 #
 # Controls: space or the up arrow to jump, the down arrow to duck, R to restart and Esc to quit
 """
@@ -504,6 +504,8 @@ def get_speed(term_index):
     '''
     if type(term_index) != int:
         return None #term index is supposed to be an int
+    if term_index < 0 or term_index >= len(TERM_SPEEDS):
+        return None # only 0 to 7 are real terms- AA
     return TERM_SPEEDS[term_index]
 #Code Tests for settings.py- AA
 if __name__ == "__main__":
