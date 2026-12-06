@@ -428,7 +428,7 @@ SCREEN_HEIGHT = 400
 SCREEN_SIZE = (SCREEN_WIDTH, SCREEN_HEIGHT) #tuple, the size never changes 
 FPS = 60 
 GROUND_Y = 330 
-PLAYER_SIZE = (50,50) 
+PLAYER_SIZE = (50,80) 
 PLAYER_DUCK_SIZE = (50,45) 
 
 
@@ -474,7 +474,7 @@ IMAGES = {
     "manager": "images/manager.png",
     "ion": "images/ion.png",
     "prof": "images/prof.png",
-    "heart": "image/heart.png",
+    "heart": "images/heart.png",
     "background": "images/background.png",
  }
 #Speed- AA
