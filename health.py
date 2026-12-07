@@ -14,6 +14,18 @@ import os
 
 pygame.init()
 
+'''
+(Aj) this plays the background music on a loop for the whole game, -1 means it repeats forever and 0.3 keeps it
+quiet, and if the music file is missing or the computer has no sound it just skips it so the game still runs
+'''
+pygame.mixer.init()
+try:
+    pygame.mixer.music.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Music", "game_sound.mp3"))
+    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.play(-1)
+except pygame.error:
+    pass
+
 # screen size
 width = 900
 height = 500
