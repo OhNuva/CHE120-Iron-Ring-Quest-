@@ -1,6 +1,6 @@
 """
 Iron ring quest- CHE 120 game final project
-Group members: Anuva Nath (Aj), [Vy full name] (Vy), [Naomi full name] (Ada)
+Group members: Anuva Nath (Aj), Vy Nguyen (Vy), Naomi Aririguzo (Ada)
 # Aj  - setting up the game, the student, the obstacles and the main game loop
 # Vy  - the game rules, so the GPA, terms, professors, final rank and stats
 # Ada(AA) - the screens, so the top bar, the level up popup, and the title, game over and graduation screens
@@ -55,13 +55,13 @@ def load(name, size):
         return None
         
 sizes = {
-    "goose": (50, 45),
-    "flyer": (55, 40),
+    "goose": (95, 36),
+    "flyer": (80, 46),
     "manager": (45, 70),
-    "ion": (150, 60),
-    "professor": (55, 75),
-    "heart": (30, 30),
-    "ring": (50, 50),
+    "ion": (150, 44),
+    "professor": (52, 75),
+    "heart": (32, 30),
+    "ring": (52, 46),
 }
 
 shades = {
@@ -75,10 +75,10 @@ shades = {
 }
 
 # student pictures
-run1 = load("student_run1.png", (50, 80))
-run2 = load("student_run2.png", (50, 80))
-jumping = load("student_jump.png", (50, 80))
-crouch = load("student_duck.png", (60, 45))
+run1 = load("student_run1.png", (54, 80))
+run2 = load("student_run2.png", (54, 80))
+jumping = load("student_jump.png", (54, 80))
+crouch = load("student_duck.png", (56, 48))
 
 # obstacle, heart and ring pictures
 pics = {}
@@ -89,6 +89,15 @@ background = load("background.png", (width, height))
 
 # second flying goose picture, so its wings flap
 flap = load("flyer2.png", sizes["flyer"])
+
+# (Aj) the 4 professor pictures, and the pictures for the title, game over and graduation screens
+# Pendar Mahmoudi, Milad Kamkar, Leonardo Simon, Ahmad Ghavami
+
+profs = [load("prof" + str(i) + ".png", sizes["professor"]) for i in range(1, 5)]
+profs = [p for p in profs if p is not None] #only keeps the ones that loaded
+title_pic = load("title.png", (width, height))
+over_pic = load("gameover.png", (width, height))
+win_pic = load("graduation.png", (width, height))
 
 '''
 The variables below are assigned to a certain value and it will stay like this through out the game. 
@@ -403,21 +412,6 @@ RANK_MESSAGES = {"deans_list": "Dean's List! You earned your Iron Ring!",
                 "fail": "GPA too low. Back to 1A!", 
                 }
 
-#Image file(dict)-AA
-
-IMAGES = {
-    "student": "images/student.png",
-    "goose": "images/goose.png",
-    "flying_goose": "images/flying_goose.png",
-    "manager": "images/manager.png",
-    "ion": "images/ion.png",
-    "prof_1": "images/prof_1.png",
-    "prof_2": "images/prof_2.png",
-    "prof_3": "images/prof_3.png",
-    "prof_4": "images/prof_4.png",
-    "heart": "images/heart.png",
-    "background": "images/background.png",
- }
 #Speed- AA
 START_SPEED = 6 #this is how fast obstacles move in 1A(pixels per frame)
 SPEED_INCREASE = 1 # extra speed added every new term
@@ -628,12 +622,9 @@ if __name__ == "__main__" :
     print(out_6)
     out_7 = popup.start("1B")
     print(out_7)
-    #End of AA
- 
-        
     
-
-
+#End of AA
+ 
 
 '''
 (Aj) these are the numbers that control how everything moves
@@ -657,7 +648,7 @@ gravity = 0.9
 power = -17
 drop = 1.5
 shield = 1000
-stand, low = (50, 80), (60, 45)
+stand, low = (54, 80), (56, 48)
 
 '''
 (Aj) these keep track of everything while you play, and reset() puts them all back at the start of every game
@@ -693,7 +684,7 @@ the final rank and the stats for the end screen
 '''
 
 page = "title"
-player = pygame.Rect(100, ground - 80, 50, 80)
+player = pygame.Rect(100, ground - 80, 54, 80)
 vel, grounded, ducking, safe = 0, True, False, 0
 speed, things, dist, gap = 6, [], 0, 300
 queue, times, popup, scroll = [], [], 0, 0
@@ -711,7 +702,7 @@ def reset():
     global queue, times, popup, scroll, start, term_start, ending, rank, results
 
     gpa, term_index, seconds, hits, hearts, term_gpas, used_profs = reset_game(GPA_START)
-    player = pygame.Rect(100, ground - 80, 50, 80)
+    player = pygame.Rect(100, ground - 80, 54, 80)
     vel, grounded, ducking, safe = 0, True, False, 0
     speed, things, dist, gap = 6, [], 0, 300
     queue, times, popup, scroll = [], pick_times(), 120, 0 #popup is 120 so "1A!" shows up at the start
@@ -874,18 +865,19 @@ they get hit by skipping every other 100 ms, and the running pictures switch eve
 
 def draw_game(now):
     if background:
-        x = -(scroll * 0.3) % width
-        screen.blit(background, (x - width, 0))
-        screen.blit(background, (x, 0))
+        screen.blit(background, (0, 0)) #the campus picture stays still and everything else moves past it
     else:
         screen.fill(SKY)
-    pygame.draw.rect(screen, GRASS, (0, ground, width, height - ground))
-    for i in range(0, width + 60, 60):
-        pygame.draw.line(screen, (60, 120, 50), (i - scroll % 60, ground + 15), (i - scroll % 60 + 25, ground + 15), 3)
+        pygame.draw.rect(screen, GRASS, (0, ground, width, height - ground))
+        for i in range(0, width + 60, 60):
+            pygame.draw.line(screen, (60, 120, 50), (i - scroll % 60, ground + 15), (i - scroll % 60 + 25, ground + 15), 3)
 
     for thing in things:
         kind, box = thing["kind"], thing["box"]
         pic = flap if kind == "flyer" and flap and (now // 150) % 2 == 0 else pics[kind]
+        
+        if kind == "professor" and profs:  #each prof always gets the same one of the 4 pictures
+            pic = profs[sum(ord(c) for c in thing["label"]) % len(profs)]
         if pic:
             screen.blit(pic, box)
         elif kind == "ring":
@@ -895,7 +887,11 @@ def draw_game(now):
         if thing["label"]:
             name = small.render(thing["label"], True, WHITE)
             screen.blit(name, name.get_rect(midbottom=(box.centerx, box.top - 5)))
-
+            
+    panel = pygame.Surface((150, 92), pygame.SRCALPHA) #a see-through white box so the top bar is easy to read over the picture
+    pygame.draw.rect(panel, (255, 255, 255, 190), (0, 0, 150, 92), border_radius=8)
+    screen.blit(panel, (6, 8))
+    
     if now < safe and (now // 100) % 2 == 0:
         return
     if ducking:
@@ -914,23 +910,42 @@ def draw_game(now):
 the screen at whatever height you give it, and the end screens use the RANK_MESSAGES from the settings
 '''
 
-def write(text, y, colour=WHITE, size=None):
+def write(text, y, colour=WHITE, size=None, x=None):
     words = (size or font).render(text, True, colour)
-    screen.blit(words, words.get_rect(center=(width // 2, y)))
+    screen.blit(words, words.get_rect(center=(x if x is not None else width // 2, y)))
 
 def draw_title():
+    if title_pic: #the title picture already says press space to start
+        screen.blit(title_pic, (0, 0))
+        return
     screen.fill((30, 30, 60))
     write("IRON RING QUEST", 150, WHITE, big)
     write("Space / Up = jump     Down = duck", 280)
     write("Press SPACE to start", 380, GOLD)
 
 def draw_over(gpa, term_name):
+    if over_pic: #the GPA goes in the empty box on the game over picture
+        screen.blit(over_pic, (0, 0))
+        write(str(gpa) + " in " + term_name, 257, (60, 40, 20), font, 597)
+        return
     screen.fill((60, 0, 0))
     write(RANK_MESSAGES["fail"], 150, WHITE, font)
     write("GPA dropped to " + str(gpa) + " in " + term_name, 250)
     write("Press R to restart from 1A", 350, GOLD)
 
 def draw_win(gpa, rank, total, results):
+    if win_pic: #the stats go in the 5 empty boxes on the graduation picture
+        screen.blit(win_pic, (0, 0))
+        if rank != "deans_list": #the picture says Dean's List, so cover it if they only graduated
+            pygame.draw.rect(screen, (31, 35, 62), (420, 130, 220, 33), border_radius=6)
+            write("GRADUATED", 147, (250, 205, 60), font, 530)
+        brown = (60, 40, 20)
+        write(str(gpa), 190, brown, font, 619)
+        write(format_time(int(total)), 222, brown, font, 619)
+        write(str(results["average_gpa"]), 254, brown, font, 619)
+        write(str(results["lowest_gpa"]), 287, brown, font, 619)
+        write(str(results["hearts"]), 320, brown, font, 619)
+        return
     screen.fill((20, 50, 30))
     write(RANK_MESSAGES[rank], 130, WHITE, font)
     write("Final GPA: " + str(gpa) + "     Time: " + format_time(int(total)), 220)
@@ -995,7 +1010,6 @@ def main():
         clock.tick(fps)
 
     pygame.quit()
-
 
 if __name__ == "__main__":
     main()
