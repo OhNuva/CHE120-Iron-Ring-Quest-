@@ -1,28 +1,25 @@
 """
 Iron ring quest- CHE 120 game final project
-
+Group members: Anuva Nath (Aj), [Vy full name] (Vy), [Naomi full name] (Ada)
 # Aj  - setting up the game, the student, the obstacles and the main game loop
 # Vy  - the game rules, so the GPA, terms, professors, final rank and stats
 # Ada(AA) - the screens, so the top bar, the level up popup, and the title, game over and graduation screens
-#
+
 # Controls: space or the up arrow to jump, the down arrow to duck, R to restart and Esc to quit
 """
 import pygame
 import random
 import numpy as np
+import os
 
 pygame.init()
 
-# IM WORKING ONMY DOCSTRINGS WILL ADD TOMORROW!!!!!!
-'''
-'''
 # screen size
 width = 900
 height = 500
 screen = pygame.display.set_mode((width, height))
 pygame.display.set_caption("Iron Ring Quest")
 fps = 60
-
 
 # colours
 WHITE = (255, 255, 255)
@@ -37,15 +34,14 @@ font = pygame.font.SysFont(None, 32)
 small = pygame.font.SysFont(None, 22)
 big = pygame.font.SysFont(None, 72)
 
-
+folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Images") #so pictures load on any laptop
 def load(name, size):
     try:
-        pic = pygame.image.load("Images/" + name)
+        pic = pygame.image.load(os.path.join(folder, name)) #looks in the Images folder next to this file
         return pygame.transform.scale(pic, size)
     except (FileNotFoundError, pygame.error):
         return None
-
-
+        
 sizes = {
     "goose": (50, 45),
     "flyer": (55, 40),
@@ -92,9 +88,7 @@ They have to avoid items such as geese, ION trains, bad managers, etc...
 If the players hit any obstacles, they will get a penalty and lose parts of their gpa, this will lower their gpa by 0.2. Even so, their GPA can not be less than 2.5. 
 If their GPA has reached 2.5, then they failed and wll have to restart the level and their GPA will restart to 4.0. 
 If the players collect any hearts, this will add bonus to their gpa, bring it up 0.2 per hearts earned.
-Even so, the players GPA can not exceed 4.0 
-
-Each term will contain 3 professors
+Even so, the players GPA can not exceed 4.0. Each term will contain 3 professors
 The game will keep track of which professor has appeared before in the level to avoid repetetion
 
 This program will use several function to manage the game, this would include things like updating the term for each round, keeping track of the gpa
@@ -149,8 +143,6 @@ def current_term(term_index, TERMS):
         return None
     term_name = TERMS[term_index]
     return term_name 
-
-
 
 def lose_gpa (gpa, HIT_PENALTY):
     """
@@ -263,11 +255,11 @@ def update_time(seconds, term_index):
     if seconds < TERM_LENGTH:
         return term_index, "Playing"
 # after 30 seconds pass, the term will be + 1 and the user will have moved up to the next term (V)
-    if seconds == TERM_LENGTH:
+    if seconds >= TERM_LENGTH:
         new_term_index= term_index +1
     
-  # if the new term index is bigger than the length of the TERMS, then the user have successfully finished all the levels and won the game
-  # if the term index is equal to the new term index then the user is able to move up a level 
+# if the new term index is bigger than the length of the TERMS, then the user have successfully finished all the levels and won the game
+# if the term index is equal to the new term index then the user is able to move up a level 
   
         
     if new_term_index>= len(TERMS):
@@ -313,8 +305,6 @@ def final_rank(gpa):
     This function is at the end of the game, where the final gpa will be checked
     Determine the final gpa at the end of the game
     checking if they passed or made the deans list
-    
-    
     """
     
     if gpa<= GPA_FAIL: 
@@ -334,15 +324,14 @@ def stats(term_gpas, gpa, hits, hearts):
         recorded_gpas= [gpa]
     else: 
         recorded_gpas= term_gpas 
-        gpa_array = np.array(recorded_gpas)
-        average_gpa = round(float(np.mean(gpa_array)), 2)
-        lowest_gpa = float(np.min(gpa_array))
-        
-        results = {"average_gpa": average_gpa, 
-                   "lowest_gpa":lowest_gpa, 
-                   "hearts": hearts}
-        return results
-       
+    gpa_array = np.array(recorded_gpas)
+    average_gpa = round(float(np.mean(gpa_array)), 2)
+    lowest_gpa = float(np.min(gpa_array))
+    
+    results = {"average_gpa": average_gpa, 
+               "lowest_gpa":lowest_gpa, 
+               "hearts": hearts}
+    return results       
         
 def reset_game(starting_gpa):
     """
@@ -352,76 +341,13 @@ def reset_game(starting_gpa):
     Returning the starting values for term_index, hits, hearts, term_gpas, used_profs etc
     """
     gpa= starting_gpa
-    term_index = [0]
+    term_index = 0
     seconds = 0
     hits= 0
     hearts = 0
     term_gpas=[]
     used_profs = []
     return gpa, term_index, seconds, hits, hearts, term_gpas, used_profs
-
-
-if __name__=="__main__":
-    print ("IRON RING QUEST-FUNCTION TESTS")
-    gpa, term_index, seconds, hits, hearts, term_gpas, used_profs= reset_game()
-    
-    print("Starting gpa:", GPA_START)
-    print ("Starting term:", current_term(term_index, TERMS))
-    
-    gpa, failed= lose_gpa(gpa, HIT_PENALTY)
-    hits= hits+1
-
-    print ("After a hit:", gpa)
-    
-    gpa= add_heart(gpa)
-    hearts= hearts+1
-    print ("After collecting a heart:", gpa)
-    
-    profs,used_profs= next_prof(term_index, used_profs)
-    print ("First professor:", profs)
-    
-    profs, used_profs=  next_prof(term_index, used_profs)
-    print ("Second professor:", profs)
-    
-    term_index, event= update_time(29, term_index)
-    print ("After 29 seconds:", current_term(term_index, TERMS), event)
-       
-    term_index, event= update_time(30), term_index
-    if event== "next_level": 
-        term_gpas.append(gpa)
-        used_profs=[]
-        
-        print ("NEXT LEVEL! Welcome to", current_term(term_index, TERMS))
-        
-        gpa= 2.6 
-        gpa,failed= lose_gpa(gpa, HIT_PENALTY)
-        print ("Failed after hit:", failed)
-        if failed == True: 
-            gpa, term_index= restart_level(gpa, term_index)
-        
-        print ("GPA afer restarting:", gpa)
-        print ("Term after restarting:", current_term(term_index, TERMS))
-        
-        print ("Sample statistic:", stats(term_gpas, gpa, hits, hearts))
-    
-        gpa, term_index, hits, hearts, term_gpas, used_profs = reset_game()
-        for level in range(len(TERMS)): 
-            term_index, event = update_time(TERM_LENGTH, term_index)
-            term_gpas.append(gpa)
-            if event == "next_level":
-                used_profs=[]
-            elif event== "won":
-                print ("CONGRATULATIONS!! You earned your iron ring!")
-                print("Final result:", final_rank(gpa))
-                
-                
-        assert update_time(30,0)== (1,"next_level")
-        assert update_time(30,7)== (7, "won")
-        assert lose_gpa(2.6,0,2) == (2.4, True)
-        assert add_heart(3.9) == 4.0
-
-'''
-import pygame #this here for key names
 
 SCREEN_WIDTH = 900 
 SCREEN_HEIGHT = 400 
@@ -521,17 +447,14 @@ if __name__ == "__main__":
     print(out_5)
     out_6 = RANK_MESSAGES["graduate"]
     print(out_6)
-'''
+
     
-#hud.py
+#(Ada) - screens
 #Everything the player SEES on top of the game: the term
 #the gpa and the timer in the corner and the "level up" popup when a new term starts.-AA
 
 import pygame
-#Import each setting by name 
-from settings import (SCREEN_WIDTH, SCREEN_HEIGHT, FPS, BLACK, GOLD,
-                        GREEN, YELLOW, RED, SKY, DEANS_LIST, GPA_START,
-                        HIT_PENALTY, TERMS, TERM_LENGTH)
+                        
 #Fonts can only be made after pygame.init so we make them the first time and kind of reference them when needed by saving them here
 _fonts = {}
 
@@ -971,4 +894,93 @@ def draw_game(now):
     else:
         pygame.draw.rect(screen, (255, 200, 0), player)
 
-#Section for main game loop (will uploa tomorrow) 
+'''
+(Aj) these draw the title, game over and graduation screens, write() puts a line of text in the middle of
+the screen at whatever height you give it, and the end screens use the RANK_MESSAGES from the settings
+'''
+
+def write(text, y, colour=WHITE, size=None):
+    words = (size or font).render(text, True, colour)
+    screen.blit(words, words.get_rect(center=(width // 2, y)))
+
+def draw_title():
+    screen.fill((30, 30, 60))
+    write("IRON RING QUEST", 150, WHITE, big)
+    write("Space / Up = jump     Down = duck", 280)
+    write("Press SPACE to start", 380, GOLD)
+
+def draw_over(gpa, term_name):
+    screen.fill((60, 0, 0))
+    write(RANK_MESSAGES["fail"], 150, WHITE, font)
+    write("GPA dropped to " + str(gpa) + " in " + term_name, 250)
+    write("Press R to restart from 1A", 350, GOLD)
+
+def draw_win(gpa, rank, total, results):
+    screen.fill((20, 50, 30))
+    write(RANK_MESSAGES[rank], 130, WHITE, font)
+    write("Final GPA: " + str(gpa) + "     Time: " + format_time(int(total)), 220)
+    write("Average GPA: " + str(results["average_gpa"]) + "    Lowest GPA: " + str(results["lowest_gpa"])
+          + "    Hearts: " + str(results["hearts"]), 270)
+    write("Press R to play again", 380, GOLD)
+
+'''
+(Aj) this is the main game loop and it runs 60 times a second, Esc or closing the window quits, space starts
+the game from the title screen, and R restarts from 1A after the game is over
+while you're playing it moves the student, checks the term, makes obstacles, moves everything left, deletes
+anything that went off the screen, checks for hits, then draws the game, the top bar and the popup
+'''
+
+def main():
+    global page, scroll, popup, things
+    clock = pygame.time.Clock()
+    level_popup = LevelUpPopup()
+    running = True
+
+    while running:
+        now = pygame.time.get_ticks()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if (page == "title" and event.key == pygame.K_SPACE) or (page in ("over", "win") and event.key == pygame.K_r):
+                    reset()
+                    level_popup = LevelUpPopup() #a new popup every game so "1A!" shows again after a restart
+                    page = "playing"
+
+        if page == "title":
+            draw_title()
+
+        elif page == "playing":
+            move(pygame.key.get_pressed())
+            scroll += speed
+            if not ending:
+                check_term(now)
+                spawn()
+            for thing in things:
+                thing["box"].x -= speed
+            things = [t for t in things if t["box"].right > 0] #this deletes anything that went off the screen
+            page = check_hits(now)
+
+            term_name = current_term(term_index, TERMS)
+            if popup == 120:      #a new term just started
+                level_popup.start(term_name)
+                popup = 0
+            draw_game(now)
+            draw_hud(screen, term_name, gpa, int((now - start) // 1000))
+            level_popup.draw(screen)
+
+        elif page == "over":
+            draw_over(gpa, current_term(term_index, TERMS))
+
+        elif page == "win":
+            draw_win(gpa, rank, (end - start) / 1000, results)
+
+        pygame.display.flip()
+        clock.tick(fps)
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()
