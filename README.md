@@ -7,7 +7,7 @@ CHE 120 final project: a side-scrolling runner made in pygame where you survive 
 | --- | --- | --- |
 | Anuva Nath (Aj) | @ohnuva | Game setup, player, obstacles, end screens, main game loop |
 | Vy Nguyen (Vy) | @veenguyen062008 | Game rules: GPA, terms, professors, final rank and stats |
-| Naomi Aririguzo (Ada) | @naririguzo@uwaterloo.ca | Settings, top bar, level up popup, images |
+| Naomi Aririguzo (Ada) | @adaugo-a11y | Settings, top bar, level up popup, images |
 
 ## How to Run
 1. Install pygame: `pip install pygame`
