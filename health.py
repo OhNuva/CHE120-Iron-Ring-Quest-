@@ -20,7 +20,7 @@ quiet, and if the music file is missing or the computer has no sound it just ski
 '''
 pygame.mixer.init()
 try:
-    pygame.mixer.music.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Music", "game_sound.mp3"))
+    pygame.mixer.music.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Music_game_sound.mp3"))
     pygame.mixer.music.set_volume(0.3)
     pygame.mixer.music.play(-1)
 except pygame.error:
