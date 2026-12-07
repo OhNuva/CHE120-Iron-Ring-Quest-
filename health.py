@@ -411,7 +411,10 @@ IMAGES = {
     "flying_goose": "images/flying_goose.png",
     "manager": "images/manager.png",
     "ion": "images/ion.png",
-    "prof": "images/prof.png",
+    "prof_1": "images/prof_1.png",
+    "prof_2": "images/prof_2.png",
+    "prof_3": "images/prof_3.png",
+    "prof_4": "images/prof_4.png",
     "heart": "images/heart.png",
     "background": "images/background.png",
  }
