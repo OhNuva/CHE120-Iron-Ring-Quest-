@@ -16,7 +16,3 @@ CHE 120 final project: a side-scrolling runner made in pygame where you survive 
 
 ## Controls
 Space or up arrow = jump, down arrow = duck, R = play again, Esc = quit
-
-## Submission
-
-Everything is in the zip including rules, main python file, and credits, and image files, presentation powerpoint, and recording, but the presentation and recording is too big for the repo, so I also added these again outside of the repo.
