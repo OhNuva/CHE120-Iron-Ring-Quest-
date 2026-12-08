@@ -884,9 +884,7 @@ def draw_game(now):
             pygame.draw.circle(screen, shades[kind], box.center, 25, 6)
         else:
             pygame.draw.rect(screen, shades[kind], box)
-        if thing["label"]:
-            name = small.render(thing["label"], True, WHITE)
-            screen.blit(name, name.get_rect(midbottom=(box.centerx, box.top - 5)))
+
             
     panel = pygame.Surface((150, 92), pygame.SRCALPHA) #a see-through white box so the top bar is easy to read over the picture
     pygame.draw.rect(panel, (255, 255, 255, 190), (0, 0, 150, 92), border_radius=8)
